@@ -1,9 +1,9 @@
-# Rotator satellite planner (v0.1.0)
+# Rotator satellite planner (v0.1.1)
 
 A standalone static, offline-capable pass planner for evilroot.net/Rotator/. No account, backend, API token or installation is required. Open over HTTPS once while connected; wait until the footer reports "Offline app ready". In a supported mobile browser, install to the home screen (on iOS use Share > Add to Home Screen). Offline storage may be evicted by the browser, so export essential data before leaving.
 
 ## Field workflow
-1. Select satellites (defaults: METEOR-M N2-3/N2-4, NOAA-20/21, ISS). Add by NORAD number or from the presets.
+1. Select satellites (defaults: METEOR-M N2-3/N2-4, Metop-B/C; prior saved selections are preserved). Add by NORAD number or from the presets.
 2. Update once online. CelesTrak supplies exact TLEs for five-digit catalog numbers and OMM JSON for newer numbers. Existing records survive update failures. There is no automatic polling; repeat requests are throttled. Follow https://celestrak.org/usage-policy.php.
 3. Save GPS or manual observer coordinates. Calculate 1, 3 or 7 days of passes, filtering by maximum elevation. Times are local to your device; elevation is relative to a mathematical horizon, not terrain or radio visibility.
 4. Export the field package before joining the isolated Pi AP. The Pi-side receiver is not part of this release. A plain TLE export is provided for existing TLE-only tools, and intentionally excludes OMM-only objects.
@@ -22,3 +22,6 @@ The receiver should validate the schema, coordinates, IDs, epoch, and orbital re
 
 ## Testing
 Run node orbit.test.cjs for dependency-free unit tests of element parsing and pass-window search. Before field use, compare predictions against the existing rotator planner, verify live CelesTrak updates on the intended phone, test airplane mode and data transfer.
+
+## Preset RF information
+Nominal frequency and reception mode are displayed in the catalog, not an assertion that a transmitter is active. Meteor: 1700 MHz HRPT. Metop: 1701.3 MHz prime, 1707 MHz backup AHRPT (approximately 4.5 MHz occupied bandwidth; partial-band RTL-SDR reception may be challenging). NOAA-20/21: 7812 MHz X-band HRD, outside the L-band hardware capability. GOES-R series: 1694.1 MHz HRIT/EMWIN nominal. Sources: EUMETSAT TD18 Metop direct-readout technical description, NOAA OSPO JPSS HRD and GOES HRIT documentation, USRadioguy Meteor status. Amateur presets require a separate VHF/UHF RF setup and activity checks.
