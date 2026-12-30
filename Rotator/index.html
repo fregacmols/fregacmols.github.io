@@ -22,7 +22,7 @@
 <div class="sectionhead"><div><h2 id="objects-title">Tracked satellites</h2><p class="muted" id="summary"></p></div><button id="update">Update orbital data</button></div>
 <div id="objects" class="objects"></div>
 <details class="add-box"><summary>Add satellites</summary><div id="catalog" class="catalog"></div><form id="custom" class="custom"><label>NORAD catalog number<input id="norad" inputmode="numeric" pattern="[0-9]{1,9}" required placeholder="25544"></label><label>Display name (optional)<input id="sat-name" maxlength="80" placeholder="My satellite"></label><button type="submit" class="secondary">Add object</button></form></details>
-<p class="muted">Catalog entries are tracking targets, not confirmation of an active radio transmitter. Source: <a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener">CelesTrak</a>.</p>
+<p class="muted">Nominal frequencies and modes are for planning; satellite transmitter activity can change. A catalog entry does not guarantee reception. Source: <a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener">CelesTrak</a>.</p>
 </section>
 <section class="panel" aria-labelledby="passes-title">
 <div class="sectionhead"><div><h2 id="passes-title">Upcoming passes</h2><p class="muted">All times use this device’s time zone.</p></div><button id="predict">Calculate passes</button></div>
@@ -35,6 +35,6 @@
 <div class="actions"><button id="export-json">Export rotator package</button><button id="export-tle" class="secondary">Export .tle file</button><label class="button secondary file-button">Import saved data<input id="import" type="file" accept=".json,.tle,.txt,.3le,.2le"></label></div>
 <p class="muted">The JSON package includes observer coordinates, source elements, and the export timestamp. A plain TLE file includes only objects with actual TLE records.</p>
 </section>
-<footer><span>Rotator planner v0.1.0</span><span id="offline-ready">Offline installation pending</span></footer>
+<footer><span>Rotator planner v0.1.1</span><span id="offline-ready">Offline installation pending</span></footer>
 </main>
 </body></html>
