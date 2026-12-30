@@ -1,4 +1,4 @@
-const CACHE="rotator-planner-v0.1.0";
+const CACHE="rotator-planner-v0.1.1";
 const LIB="https://cdn.jsdelivr.net/npm/satellite.js@6.0.2/dist/satellite.min.js";
 const FILES=["./","./index.html","./style.css","./orbit.js","./app.js","./manifest.webmanifest","./icon.svg",LIB];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);self.skipWaiting()})()));
