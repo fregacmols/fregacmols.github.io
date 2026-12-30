@@ -1,13 +1,21 @@
 "use strict";
 const $=id=>document.getElementById(id), HOUR=3600000, DB="evilroot.rotator.planner.v1", SCHEMA="evilroot.rotator.field";
 const presets=[
- ["57166","METEOR-M N2-3","Weather"],["59051","METEOR-M N2-4","Weather"],
- ["38771","METOP-B","Weather"],["43689","METOP-C","Weather"],
- ["43013","NOAA-20","Weather"],["54234","NOAA-21","Weather"],
- ["25544","ISS","Amateur / crewed"],["27607","SO-50","Amateur"],["43017","AO-91","Amateur (check status)"],
- ["60133","GOES-19","Geostationary"],["41866","GOES-16","Geostationary"],["43226","GOES-17","Geostationary"],["51850","GOES-18","Geostationary"]
+ ["57166","METEOR-M N2-3","L-band HRPT · 1700 MHz · current RF setup"],
+ ["59051","METEOR-M N2-4","L-band HRPT · 1700 MHz · current RF setup"],
+ ["38771","METOP-B","L-band AHRPT · 1701.3 / 1707 MHz · wider signal; RTL-SDR reception may be challenging"],
+ ["43689","METOP-C","L-band AHRPT · 1701.3 / 1707 MHz · wider signal; RTL-SDR reception may be challenging"],
+ ["43013","NOAA-20","X-band HRD · 7812 MHz · requires different RF equipment"],
+ ["54234","NOAA-21","X-band HRD · 7812 MHz · requires different RF equipment"],
+ ["25544","ISS","VHF/UHF amateur radio · separate antenna; check activity"],
+ ["27607","SO-50","VHF/UHF FM amateur radio · separate antenna; check activity"],
+ ["43017","AO-91","VHF/UHF FM amateur radio · separate antenna; check activity"],
+ ["60133","GOES-19","L-band HRIT · 1694.1 MHz · geostationary"],
+ ["41866","GOES-16","L-band HRIT · 1694.1 MHz nominal · check service status"],
+ ["43226","GOES-17","L-band HRIT · 1694.1 MHz nominal · check service status"],
+ ["51850","GOES-18","L-band HRIT · 1694.1 MHz · geostationary"]
 ];
-const initial=()=>({objects:presets.slice(0,2).concat(presets.slice(4,7)).map(([id,name])=>({id,name})),location:null,blockedUntil:0,days:3,minPeak:20});
+const initial=()=>({objects:presets.slice(0,4).map(([id,name])=>({id,name})),location:null,blockedUntil:0,days:3,minPeak:20});
 let state=initial(),storageOK=true,busy=false,predictToken=0;
 try{const raw=localStorage.getItem(DB);if(raw){const s=JSON.parse(raw);if(Array.isArray(s.objects)){state={...state,...s};if(!Orbit.locationValid(state.location))state.location=null}}}catch(e){storageOK=false}
 function save(){try{localStorage.setItem(DB,JSON.stringify(state));storageOK=true;return true}catch(e){storageOK=false;notice("Device storage is unavailable. Export your package before closing this page.",true);return false}}
@@ -26,6 +34,7 @@ function renderObjects(){
  for(const obj of state.objects){
   const row=el("div","object"),info=el("div");
   info.append(el("strong","",obj.name));
+  const preset=presets.find(p=>p[0]===obj.id);if(preset)info.append(el("small","",preset[2]));
   let label="NORAD "+obj.id+" · ";
   if(obj.record){count++;label+=obj.record.format.toUpperCase()+" · epoch "+age(obj.record.epoch)}else label+="No orbital data";
   const stale=obj.record&&Date.now()-Date.parse(obj.record.epoch)>72*HOUR;
@@ -37,7 +46,7 @@ function renderObjects(){
  if(!state.objects.length)box.append(el("p","muted","No objects selected. Add satellites below."));
  $("summary").textContent=count+" of "+state.objects.length+" objects have cached data";
  const cat=$("catalog");cat.replaceChildren();
- for(const [id,name,kind] of presets){if(state.objects.some(x=>x.id===id))continue;const b=el("button","secondary","+ "+name);b.title=kind+" · NORAD "+id;b.type="button";b.disabled=busy;b.onclick=()=>addObject(id,name);cat.append(b)}
+ for(const [id,name,kind] of presets){if(state.objects.some(x=>x.id===id))continue;const b=el("button","secondary","+ "+name+" · "+kind);b.title="NORAD "+id;b.type="button";b.disabled=busy;b.onclick=()=>addObject(id,name);cat.append(b)}
  $("export-json").disabled=count===0;$("export-tle").disabled=!state.objects.some(x=>x.record?.format==="tle");
  $("custom").querySelector("button").disabled=busy;
 }
@@ -127,6 +136,6 @@ let installEvent;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;$("install").hidden=false});
 $("install").onclick=async()=>{if(!installEvent)return;await installEvent.prompt();await installEvent.userChoice;installEvent=null;$("install").hidden=true};
 window.addEventListener("appinstalled",()=>{$("install").hidden=true});
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").then(()=>{return navigator.serviceWorker.ready}).then(async()=>{const c=await caches.open("rotator-planner-v0.1.0");const hit=await c.match("https://cdn.jsdelivr.net/npm/satellite.js@6.0.2/dist/satellite.min.js");$("offline-ready").textContent=hit?"Offline app ready":"Offline cache incomplete"}).catch(()=>$("offline-ready").textContent="Offline app not installed")}else $("offline-ready").textContent="Offline app not supported";
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").then(()=>{return navigator.serviceWorker.ready}).then(async()=>{const c=await caches.open("rotator-planner-v0.1.1");const hit=await c.match("https://cdn.jsdelivr.net/npm/satellite.js@6.0.2/dist/satellite.min.js");$("offline-ready").textContent=hit?"Offline app ready":"Offline cache incomplete"}).catch(()=>$("offline-ready").textContent="Offline app not installed")}else $("offline-ready").textContent="Offline app not supported";
 showLocation();renderObjects();network();
 notice(!storageOK?"Persistent storage is unavailable. Export data before leaving.":!window.satellite?"SGP4 library did not load. Reopen while online.":state.objects.some(o=>o.record)?"Cached orbital data loaded. Update online when needed.":"Choose your satellites, update orbital data, and save your location.",!storageOK||!window.satellite);
