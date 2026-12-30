@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict");
+const O=require("./orbit.js");
+const a="1 25544U 98067A   24300.50000000  .00001234  00000-0  12345-4 0  9999";
+const b="2 25544  51.6400 100.0000 0005000  10.0000 350.0000 15.50000000123456";
+const rec=O.parseTLE("ISS\n"+a+"\n"+b+"\n")[0];
+assert.equal(rec.id,"25544");assert.equal(rec.epoch,"2024-10-26T12:00:00.000Z");assert.equal(rec.line1,a);
+assert.throws(()=>O.parseTLE(a+"\n"));
+assert.throws(()=>O.normalizeRecord({...rec,id:"123"}));
+assert.equal(O.locationValid({lat:35,lon:-79,alt:100}),true);
+assert.equal(O.locationValid({lat:91,lon:-79,alt:100}),false);
+const omm=O.parseOMM({NORAD_CAT_ID:100001,EPOCH:"2026-12-30T12:30:00",OBJECT_NAME:"TEST",MEAN_MOTION:15,ECCENTRICITY:0.001,INCLINATION:98,RA_OF_ASC_NODE:10,ARG_OF_PERICENTER:20,MEAN_ANOMALY:30,BSTAR:0,MEAN_MOTION_DOT:0});
+assert.equal(omm.epoch,"2026-12-30T12:30:00.000Z");
+const mock=t=>({el:30-Math.pow((t-300000)/60000,2)*3,az:123});
+const p=O.findPasses(mock,0,600000,20);assert.equal(p.length,1);assert.ok(Math.abs(p[0].peakTime-300000)<1000);assert.ok(Math.abs(p[0].peakEl-30)<0.01);assert.ok(Math.abs(p[0].aos-(300000-60000*Math.sqrt(10)))<1000);assert.ok(Math.abs(p[0].los-(300000+60000*Math.sqrt(10)))<1000);
+assert.equal(O.findPasses(mock,0,600000,40).length,0);
+const ongoing=O.findPasses(mock,300000,600000,10);assert.equal(ongoing[0].ongoing,true);
+const continuous=O.findPasses(()=>({az:180,el:45}),0,60000,20);assert.equal(continuous[0].continuous,true);
+console.log("PASS: TLE/OMM parsing, coordinate bounds, peak, horizon crossings, filtering, ongoing and continuous visibility");
