@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101923"><meta name="description" content="Offline satellite pass planner and orbital element updater">
+<title>Rotator | Satellite Planner</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.2/dist/satellite.min.js" crossorigin="anonymous"></script>
+<script defer src="./orbit.js"></script><script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="shell mast"><a class="brand" href="../">evilroot.net</a><span class="net" id="connectivity">Checking connection</span></div></header>
+<main class="shell">
+<div class="hero"><div><p class="eyebrow">ROTATOR / FIELD TOOLS</p><h1>Satellite planner</h1><p>Update orbital data before heading out. Plan passes and take your data to the rotator, even without internet.</p></div><button id="install" class="secondary" hidden>Install app</button></div>
+<div id="notice" class="notice" role="status" aria-live="polite">Loading planner…</div>
+<section class="panel" aria-labelledby="site-title">
+<div class="sectionhead"><h2 id="site-title">Observer location</h2><button id="gps" class="secondary">Use phone GPS</button></div>
+<div class="coords"><label>Latitude (°)<input id="lat" type="number" min="-90" max="90" step="any" placeholder="35.99"></label><label>Longitude (°)<input id="lon" type="number" min="-180" max="180" step="any" placeholder="-78.90"></label><label>Altitude (m)<input id="alt" type="number" min="-500" max="10000" step="any" value="0"></label><button id="save-location">Save location</button></div>
+<p class="muted" id="location-info">No observer location saved. GPS coordinates stay on this device unless you export them.</p>
+</section>
+<section class="panel" aria-labelledby="objects-title">
+<div class="sectionhead"><div><h2 id="objects-title">Tracked satellites</h2><p class="muted" id="summary"></p></div><button id="update">Update orbital data</button></div>
+<div id="objects" class="objects"></div>
+<details class="add-box"><summary>Add satellites</summary><div id="catalog" class="catalog"></div><form id="custom" class="custom"><label>NORAD catalog number<input id="norad" inputmode="numeric" pattern="[0-9]{1,9}" required placeholder="25544"></label><label>Display name (optional)<input id="sat-name" maxlength="80" placeholder="My satellite"></label><button type="submit" class="secondary">Add object</button></form></details>
+<p class="muted">Catalog entries are tracking targets, not confirmation of an active radio transmitter. Source: <a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener">CelesTrak</a>.</p>
+</section>
+<section class="panel" aria-labelledby="passes-title">
+<div class="sectionhead"><div><h2 id="passes-title">Upcoming passes</h2><p class="muted">All times use this device’s time zone.</p></div><button id="predict">Calculate passes</button></div>
+<div class="filters"><label>Forecast<select id="days"><option value="1">24 hours</option><option value="3" selected>3 days</option><option value="7">7 days</option></select></label><label>Minimum peak elevation<select id="elevation"><option value="0">Any visible</option><option value="10">10°</option><option value="20" selected>20°</option><option value="30">30°</option><option value="45">45°</option><option value="60">60°</option></select></label></div>
+<div id="pass-status" class="muted" role="status">Save a location and update orbital data to calculate passes.</div><div id="passes" class="passes"></div>
+<details id="more-passes" hidden><summary>Show more passes</summary><div id="remaining-passes" class="passes"></div></details>
+</section>
+<section class="panel" aria-labelledby="export-title">
+<div class="sectionhead"><div><h2 id="export-title">Field transfer</h2><p class="muted">Download before switching to the Pi’s Wi-Fi access point.</p></div></div>
+<div class="actions"><button id="export-json">Export rotator package</button><button id="export-tle" class="secondary">Export .tle file</button><label class="button secondary file-button">Import saved data<input id="import" type="file" accept=".json,.tle,.txt,.3le,.2le"></label></div>
+<p class="muted">The JSON package includes observer coordinates, source elements, and the export timestamp. A plain TLE file includes only objects with actual TLE records.</p>
+</section>
+<footer><span>Rotator planner v0.1.0</span><span id="offline-ready">Offline installation pending</span></footer>
+</main>
+</body></html>

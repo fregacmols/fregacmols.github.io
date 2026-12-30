@@ -1,0 +1,19 @@
+{
+  "name": "Rotator Satellite Planner",
+  "short_name": "Rotator",
+  "description": "Offline satellite passes and orbital data",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b121b",
+  "theme_color": "#101923",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
